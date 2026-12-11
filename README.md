@@ -175,7 +175,7 @@ completan solas; la fecha de publicación parte con el momento actual y se puede
 
 ### 1. Catálogo que consume la API REST (`/catalogo/`)
 
-Nueva app `catalogo`. Su vista no usa un queryset: pide los productos a la **API Plantas Edén** (proyecto aparte, repositorio [API-Plantas-Eden](https://github.com/Paracetam0I/API-Plantas-Eden), Django REST Framework) con `requests.get()`, enviando **autenticación básica** (`auth=(usuario, clave)`).
+Nueva app `catalogo`. Su vista no usa un queryset: pide los productos a la **API Plantas Edén** (proyecto aparte, repositorio [api_plantas_eden](https://github.com/Paracetam0I/api_plantas_eden), Django REST Framework) con `requests.get()`, enviando **autenticación básica** (`auth=(usuario, clave)`).
 
 | Respuesta de la API | Qué muestra la página |
 | --- | --- |
@@ -188,7 +188,7 @@ El código recibido se registra en la consola del `runserver`. La URL, usuario (
 Para verlo funcionando hay que tener **las dos consolas abiertas**:
 
 ```bash
-# Consola 1: la API (puerto 8181), en la carpeta del repo API-Plantas-Eden
+# Consola 1: la API (puerto 8181), en la carpeta del repo api_plantas_eden
 cd api_plantas
 python manage.py runserver 8181
 
