@@ -9,6 +9,17 @@
 {# Layout sin barra lateral #}
 {% block body_class %}no-sidebar{% endblock %}
 
+{# Estilos de los mensajes y errores del formulario #}
+{% block extra_head %}
+		<style>
+			.mensaje { padding: 1em 1.25em; border-radius: 6px; margin-bottom: 1.5em; }
+			.mensaje.success { background: #e8f5e9; color: #1b5e20; }
+			.mensaje.error { background: #fdecea; color: #8a2a2a; }
+			.error-campo { color: #b23c3c; font-size: 0.85em; margin: 0.4em 0 0 0; list-style: none; padding: 0; }
+			.campo-con-error input, .campo-con-error textarea { border-color: #b23c3c !important; }
+		</style>
+{% endblock %}
+
 {% block content %}
 						<!-- Content -->
 							<article class="box post">
@@ -73,25 +84,38 @@
 									</div>
 								</div>
 								{# Formulario de contacto (ContactForm de contact/forms.py, enviado por la vista como 'form') #}
-								<section>
+								<section id="contactanos">
 									<header>
 										<h3>Contáctanos</h3>
 									</header>
-									<form action="" method="POST">
+									{# Mensajes de la vista (enviado correctamente / error al enviar) #}
+									{% for message in messages %}
+										<p class="mensaje {{ message.tags }}">{{ message }}</p>
+									{% endfor %}
+									{# Errores que no son de un campo en particular #}
+									{% if form.non_field_errors %}
+										<p class="mensaje error">{{ form.non_field_errors|join:" " }}</p>
+									{% endif %}
+									{# action con #contactanos: tras enviar, la página vuelve a esta sección #}
+									<form action="{% url 'contact' %}#contactanos" method="POST">
 										{# csrf_token es obligatorio en todo formulario POST de Django #}
 										{% csrf_token %}
 										<div class="row gtr-50">
-											<div class="col-6 col-12-small">
+											{# Cada campo muestra sus errores de validación (form.<campo>.errors) debajo #}
+											<div class="col-6 col-12-small{% if form.name.errors %} campo-con-error{% endif %}">
 												<label for="{{ form.name.id_for_label }}">Nombre</label>
 												{{ form.name }}
+												{% if form.name.errors %}<ul class="error-campo">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
 											</div>
-											<div class="col-6 col-12-small">
+											<div class="col-6 col-12-small{% if form.email.errors %} campo-con-error{% endif %}">
 												<label for="{{ form.email.id_for_label }}">Email</label>
 												{{ form.email }}
+												{% if form.email.errors %}<ul class="error-campo">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
 											</div>
-											<div class="col-12">
+											<div class="col-12{% if form.content.errors %} campo-con-error{% endif %}">
 												<label for="{{ form.content.id_for_label }}">Mensaje</label>
 												{{ form.content }}
+												{% if form.content.errors %}<ul class="error-campo">{% for e in form.content.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
 											</div>
 											<div class="col-12">
 												<ul class="actions">

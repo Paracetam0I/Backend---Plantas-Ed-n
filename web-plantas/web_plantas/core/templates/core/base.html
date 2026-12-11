@@ -58,6 +58,8 @@
 										</li>
 									</ul>
 								</li>
+								{# Catálogo: precios y stock que vienen de la API REST #}
+								<li{% if actual == 'catalogo' %} class="current"{% endif %}><a href="{% url 'catalogo' %}">Catálogo</a></li>
 								{# La página de una categoría es parte del blog, por eso también marca "Blog" #}
 								<li{% if actual == 'blog' or actual == 'category' %} class="current"{% endif %}><a href="{% url 'blog' %}">Blog</a></li>
 								<li{% if actual == 'about' %} class="current"{% endif %}><a href="{% url 'about' %}">Nosotros</a></li>

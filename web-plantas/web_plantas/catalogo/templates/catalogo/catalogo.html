@@ -1,0 +1,83 @@
+{# Página Catálogo: los productos NO vienen de la BD del sitio, vienen de la API (api_plantas) vía requests. #}
+{% extends 'core/base.html' %}
+
+{% block title %}Catálogo{% endblock %}
+
+{% block body_class %}no-sidebar{% endblock %}
+
+{% block extra_head %}
+		<style>
+			.tabla-catalogo { width: 100%; border-collapse: collapse; margin-bottom: 1em; }
+			.tabla-catalogo th, .tabla-catalogo td { padding: 0.6em 0.8em; border-bottom: solid 1px #e0e0e0; text-align: left; vertical-align: top; }
+			.tabla-catalogo th { font-weight: 700; color: #252122; background: #f7f7f7; }
+			.tabla-catalogo td.num, .tabla-catalogo th.num { text-align: right; white-space: nowrap; }
+			.tabla-catalogo .desc { display: block; font-size: 0.85em; color: #777; }
+			.estado { font-size: 0.85em; font-weight: 700; white-space: nowrap; }
+			.estado.si { color: #2e7d32; }
+			.estado.no { color: #b23c3c; }
+			.aviso { padding: 1em 1.25em; border-radius: 6px; background: #fdecea; color: #8a2a2a; }
+			.tabla-scroll { overflow-x: auto; }
+		</style>
+{% endblock %}
+
+{% block content %}
+						<article class="box post">
+							<header>
+								<h2>Catálogo en línea</h2>
+								<p>Precios y stock actualizados desde nuestro sistema de inventario</p>
+							</header>
+
+							{% if error %}
+								<p class="aviso">{{ error }}</p>
+							{% else %}
+								<div class="tabla-scroll">
+								<table class="tabla-catalogo">
+									<thead>
+										<tr>
+											<th>Producto</th>
+											<th>Categoría</th>
+											<th class="num">Precio</th>
+											<th class="num">Stock</th>
+											<th>Estado</th>
+										</tr>
+									</thead>
+									<tbody>
+										{% for planta in plantas %}
+										<tr>
+											<td>
+												<strong>{{ planta.nombre }}</strong>
+												{% if planta.descripcion %}<span class="desc">{{ planta.descripcion }}</span>{% endif %}
+											</td>
+											<td>
+												{% if planta.categoria == 'interior' %}Planta de interior
+												{% elif planta.categoria == 'exterior' %}Planta de exterior
+												{% elif planta.categoria == 'maceta' %}Maceta
+												{% elif planta.categoria == 'semilla' %}Semilla de temporada
+												{% else %}{{ planta.categoria }}{% endif %}
+											</td>
+											<td class="num">${{ planta.precio_clp }}</td>
+											<td class="num">{{ planta.stock }}</td>
+											<td>
+												{% if planta.disponible and planta.stock > 0 %}
+													<span class="estado si">Disponible</span>
+												{% else %}
+													<span class="estado no">Agotado</span>
+												{% endif %}
+											</td>
+										</tr>
+										{% empty %}
+										<tr><td colspan="5">Por ahora no hay productos en el catálogo.</td></tr>
+										{% endfor %}
+									</tbody>
+								</table>
+								</div>
+							{% endif %}
+
+							<footer>
+								<ul class="actions">
+									<li><a href="{% url 'gallery' %}" class="button alt">Ver la tienda</a></li>
+									<li><a href="{% url 'contact' %}" class="button">Consultar por un producto</a></li>
+								</ul>
+							</footer>
+						</article>
+{% endblock %}

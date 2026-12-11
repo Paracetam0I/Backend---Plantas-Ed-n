@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'gallery',  # Página "Tienda"
     'about',    # Página "Nosotros"
     'info',     # Datos del negocio (dirección, correo, teléfono, horario) para todas las páginas
+    'catalogo', # Catálogo: consume la API REST (proyecto api_plantas) con requests
 ]
 
 # Middleware: capas por las que pasa cada petición (de arriba hacia abajo) y cada respuesta (de abajo hacia arriba).
@@ -159,3 +160,50 @@ STATIC_URL = 'static/'
 MEDIA_URL = '/media/'
 # MEDIA_ROOT: carpeta física donde se guardan. ImageField(upload_to="blog") -> media/blog/
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+
+
+# ---------------------------------------------------------------------------
+# API REST del catálogo (proyecto api_plantas, corre en otra consola en el puerto 8181)
+# La API exige autenticación básica: la vista catalogo envía este usuario y contraseña con requests.
+# Es el usuario de pruebas creado en la BD de la API (ver api-plantas/README.md).
+# ---------------------------------------------------------------------------
+API_PLANTAS_URL = os.environ.get('API_PLANTAS_URL', 'http://127.0.0.1:8181')
+API_PLANTAS_USER = os.environ.get('API_PLANTAS_USER', 'root')
+API_PLANTAS_PASSWORD = os.environ.get('API_PLANTAS_PASSWORD', 'rootroot')
+
+
+# ---------------------------------------------------------------------------
+# Correo: formulario de contacto -> Sandbox de Mailtrap (SMTP)
+# Host y puerto son los del Sandbox (Mailtrap > Sandbox > My Sandbox > Integration > SMTP).
+# El usuario y la clave NO se escriben aquí (el repositorio es público):
+# se ponen en local_settings.py, que está en .gitignore. Ver local_settings_example.py.
+# ---------------------------------------------------------------------------
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'sandbox.smtp.mailtrap.io'
+EMAIL_PORT = 2525
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = ''
+EMAIL_HOST_PASSWORD = ''
+EMAIL_TIMEOUT = 10  # segundos; evita que el formulario quede colgado si la red bloquea SMTP
+
+# Remitente y destinatario de los mensajes del formulario de contacto (el Sandbox los recibe todos)
+DEFAULT_FROM_EMAIL = 'Plantas Edén <no-responder@plantaseden.cl>'
+CONTACT_EMAIL_TO = ['contacto@plantaseden.cl']
+
+# Mostrar en la consola del runserver lo que registra la vista del catálogo (código de la API, errores)
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {
+        'catalogo': {'handlers': ['console'], 'level': 'INFO'},
+        'contact': {'handlers': ['console'], 'level': 'INFO'},
+    },
+}
+
+# Configuración local (credenciales de Mailtrap). Si el archivo no existe, el sitio funciona igual,
+# pero el formulario de contacto mostrará un error al intentar enviar el correo.
+try:
+    from .local_settings import *  # noqa: F401,F403
+except ImportError:
+    pass

@@ -42,6 +42,7 @@ Luego abrir <http://127.0.0.1:8000/> en el navegador.
 | Blog      | `/blog/`    | `blog`    |
 | Categoría | `/category/<id>/` | `blog` |
 | Galería   | `/gallery/` | `gallery` |
+| Catálogo (API) | `/catalogo/` | `catalogo` |
 | Nosotros  | `/about/`   | `about`   |
 | Contacto  | `/contact/` | `contact` |
 | Panel     | `/admin/`   | —         |
@@ -169,6 +170,46 @@ completan solas; la fecha de publicación parte con el momento actual y se puede
 - **Procesador de contexto**: nueva app `info` con `processors.py`; la dirección, correos, teléfonos y horarios
   dejaron de estar escritos a mano en las plantillas.
 - **Pruebas**: 34 pruebas (`python manage.py test`), incluidas las de la vista de categoría y del procesador.
+
+## Cambios de la Evaluación 4
+
+### 1. Catálogo que consume la API REST (`/catalogo/`)
+
+Nueva app `catalogo`. Su vista no usa un queryset: pide los productos a la **API Plantas Edén** (proyecto aparte, repositorio [API-Plantas-Eden](https://github.com/Paracetam0I/API-Plantas-Eden), Django REST Framework) con `requests.get()`, enviando **autenticación básica** (`auth=(usuario, clave)`).
+
+| Respuesta de la API | Qué muestra la página |
+| --- | --- |
+| 200 | Tabla con producto, categoría, precio, stock y estado |
+| 401 / 403 | "No tienes los permisos suficientes para ver este listado." |
+| Otro código, API apagada o timeout | Mensaje de error genérico |
+
+El código recibido se registra en la consola del `runserver`. La URL, usuario (`root`) y clave (`rootroot`) de la API están en `settings.py` (`API_PLANTAS_URL`, `API_PLANTAS_USER`, `API_PLANTAS_PASSWORD`).
+
+Para verlo funcionando hay que tener **las dos consolas abiertas**:
+
+```bash
+# Consola 1: la API (puerto 8181), en la carpeta del repo API-Plantas-Eden
+cd api_plantas
+python manage.py runserver 8181
+
+# Consola 2: el sitio (puerto 8000)
+cd web-plantas/web_plantas
+python manage.py runserver
+```
+
+### 2. Formulario de contacto con envío por Mailtrap (`/contact/`)
+
+- Al enviar, la vista valida los datos (`form.is_valid()`): nombre solo con letras (mín. 3), correo válido y mensaje de 10 a 500 caracteres con texto real. Los errores se muestran bajo cada campo.
+- Si son válidos, se envía un correo al **Sandbox de Mailtrap** con el nombre, correo y mensaje escritos por el usuario (el "Responder" va al correo del usuario).
+- Muestra "¡Gracias…!" si se envió, o un mensaje de error si falló (sin perder lo escrito).
+
+**Configurar Mailtrap:** copiar `web_plantas/local_settings_example.py` como `web_plantas/local_settings.py` y pegar el *username* y *password* de Mailtrap → Sandbox → My Sandbox → Integration → SMTP. Ese archivo está en `.gitignore`, así las credenciales no se suben al repositorio.
+
+### Tests
+
+```bash
+python manage.py test catalogo contact
+```
 
 ## Créditos
 

@@ -9,6 +9,7 @@ from about import views as views_about
 from contact import views as views_contact
 from blog import views as views_blog
 from gallery import views as views_gallery
+from catalogo import views as views_catalogo
 from django.conf import settings
 
 urlpatterns = [
@@ -26,6 +27,7 @@ urlpatterns = [
     # En la plantilla se arma con {% url 'category' c.id %}.
     path('category/<int:category_id>/', views_blog.category, name="category"),  # Posts de una categoría
     path('gallery/', views_gallery.gallery, name="gallery"),     # Tienda (se mantuvo la URL /gallery/)
+    path('catalogo/', views_catalogo.catalogo, name="catalogo"), # Catálogo: datos desde la API REST (requests)
 ]
 
 # En modo debug Django sirve los archivos de MEDIA (imágenes subidas desde el admin)
